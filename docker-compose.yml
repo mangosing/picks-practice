@@ -1,0 +1,75 @@
+x-rails: &rails
+  image: ruby:3.3
+  working_dir: /app
+  volumes:
+    - ./api:/app
+    - bundle:/usr/local/bundle
+  environment:
+    # libpq reads these, so Rails' default database.yml works unchanged
+    # and keeps separate development and test databases.
+    PGHOST: db
+    PGUSER: postgres
+    PGPASSWORD: postgres
+    REDIS_URL: redis://redis:6379/0
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_started
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+
+  api:
+    <<: *rails
+    command: bash -c "rm -f tmp/pids/server.pid && bundle install --quiet && bin/rails db:prepare && bin/rails server -b 0.0.0.0"
+    ports:
+      - "3000:3000"
+
+  sidekiq:
+    <<: *rails
+    command: bash -c "bundle install --quiet && bundle exec sidekiq"
+
+  web:
+    image: node:22
+    working_dir: /app
+    command: bash -c "npm install && npm run dev"
+    volumes:
+      - ./web:/app
+      - node_modules:/app/node_modules
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api
+
+  # One-time generator used by `make setup`. Not started by `make up`.
+  bootstrap:
+    image: ruby:3.3
+    working_dir: /work
+    profiles: ["setup"]
+    volumes:
+      - .:/work
+      - bundle:/usr/local/bundle
+    command: >
+      bash -c "gem install rails -v '~> 8.0' --no-document &&
+               rails new api --api -d postgresql
+                 --skip-git --skip-test --skip-kamal --skip-thruster --skip-solid --skip-ci
+                 -m /work/templates/rails_template.rb"
+
+volumes:
+  bundle:
+  pgdata:
+  node_modules:
