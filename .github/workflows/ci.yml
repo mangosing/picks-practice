@@ -1,0 +1,59 @@
+name: CI # name shown in the Actions tab
+
+on: # when to run
+  pull_request: # on every PR
+  push:
+    branches: [main] # and when main changes (after a merge)
+
+jobs:
+  api:
+    runs-on: ubuntu-latest # a fresh Linux machine
+    defaults:
+      run:
+        working-directory: api # every `run:` step starts in api/
+
+    services: # extra containers that run alongside the job
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432 # makes it reachable at localhost:5432
+        options: >- # wait until Postgres accepts connections
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env: # environment variables for every step
+      RAILS_ENV: test
+      PGHOST: localhost # in Docker this is "db"; in CI the service is on localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+
+    steps:
+      - uses: actions/checkout@v4 # download your code
+      - uses: ruby/setup-ruby@v1 # install Ruby (version from api/.ruby-version)
+        with:
+          working-directory: api # `defaults` only applies to `run:`, so say it again here
+          bundler-cache: true # bundle install, cached between runs
+      - run: bin/rails db:prepare # create the test database
+      - run: bundle exec rspec
+      - run: bin/rubocop
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json # paths in `with:` start at the repo root
+      - run: npm ci # clean install that matches package-lock.json exactly
+      - run: npm run lint
+      - run: npm run test:run
+      - run: npm run build # tsc + vite build, which catches type errors the tests miss
