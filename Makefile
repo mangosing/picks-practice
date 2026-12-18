@@ -45,3 +45,10 @@ sh:
 # Wipe the databases and start over.
 reset:
 	docker compose run --rm api bin/rails db:drop db:prepare
+
+test-web:
+	docker compose exec web npm run test:run
+
+test-all:
+	$(MAKE) test
+	$(MAKE) test-web
