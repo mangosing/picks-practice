@@ -1,10 +1,17 @@
-.PHONY: setup up down logs test spec console routes migrate sh reset
+.PHONY: setup check up down logs test spec console routes migrate sh reset test-web test-all
 
 # First run only: generates the Rails app in ./api (about 2-4 minutes).
 setup:
 	@if [ -d api ]; then echo "api/ already exists, skipping rails new"; else docker compose --profile setup run --rm bootstrap; fi
 	docker compose run --rm api bash -c "bundle install && bin/rails db:prepare"
+	@$(MAKE) --no-print-directory check
 	@printf "\nSetup done. Run make up, then open http://localhost:5173\n"
+
+# Guards against api/ made by a plain `rails new` instead of make setup:
+# that skips the template (no RSpec) and nests a second git repo.
+check:
+	@if [ -d api/.git ]; then echo "api/.git exists: api/ is a nested git repo. If it has no commits you need, run: rm -rf api/.git"; exit 1; fi
+	@if [ ! -f api/spec/rails_helper.rb ]; then echo "api/spec is missing: the Rails template was not applied. Run: cp templates/rails_template.rb api/tmp/ && docker compose run --rm api bin/rails app:template LOCATION=tmp/rails_template.rb"; exit 1; fi
 
 # Start everything: Postgres, Redis, Rails API, Sidekiq, React.
 up:
@@ -17,7 +24,7 @@ logs:
 	docker compose logs -f api sidekiq
 
 # Run the whole RSpec suite, or one file: make test F=spec/requests/api/v1/ping_spec.rb
-test:
+test: check
 	docker compose run --rm -e RAILS_ENV=test api bash -c "bin/rails db:prepare >/dev/null && bundle exec rspec $(F)"
 
 spec: test
@@ -38,3 +45,10 @@ sh:
 # Wipe the databases and start over.
 reset:
 	docker compose run --rm api bin/rails db:drop db:prepare
+
+test-web:
+	docker compose exec web npm run test:run
+
+test-all:
+	$(MAKE) test
+	$(MAKE) test-web

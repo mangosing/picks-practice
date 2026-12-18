@@ -17,6 +17,8 @@ make setup   # generates the Rails app in ./api (2-4 minutes the first time)
 make up      # starts db, redis, api, sidekiq and web
 ```
 
+Generate `api/` only with `make setup`, never a bare `rails new`: setup passes `--skip-git` and applies `templates/rails_template.rb` (RSpec, Sidekiq, Bullet). `make check` verifies both.
+
 - React: http://localhost:5173 (should say "API says ok")
 - Rails API: http://localhost:3000/api/v1/ping
 
