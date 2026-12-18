@@ -1,4 +1,4 @@
-.PHONY: setup check up down logs test spec console routes migrate sh reset
+.PHONY: setup check up down logs test spec console routes migrate sh reset test-web test-all
 
 # First run only: generates the Rails app in ./api (about 2-4 minutes).
 setup:
