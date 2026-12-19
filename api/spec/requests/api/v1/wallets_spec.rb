@@ -35,7 +35,7 @@ RSpec.describe "GET /api/v1/wallet", type: :request do
 
     get "/api/v1/wallet", headers: auth(mine.user)
 
-    expect(mine.balance_cents).to eq(500)
+    expect(response.parsed_body["balance_cents"]).to eq(500)
   end
 
   it "returns 401 without a token" do
