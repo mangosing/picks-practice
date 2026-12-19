@@ -1,4 +1,4 @@
-.PHONY: setup check up down logs test spec console routes migrate sh reset test-web test-all
+.PHONY: setup check up down logs test spec console routes migrate sh reset test-web test-all lint lint-fix
 
 # First run only: generates the Rails app in ./api (about 2-4 minutes).
 setup:
@@ -52,3 +52,15 @@ test-web:
 test-all:
 	$(MAKE) test
 	$(MAKE) test-web
+
+# Check style on both sides. Stops at the first failure. Needs `make up`.
+lint:
+	docker compose exec api bin/rubocop
+	docker compose exec web npm run lint
+	docker compose exec web npm run format:check
+
+# Fix everything that can be fixed safely.
+lint-fix:
+	docker compose exec api bin/rubocop -a
+	docker compose exec web npm run lint -- --fix
+	docker compose exec web npm run format

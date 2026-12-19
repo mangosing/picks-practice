@@ -55,5 +55,6 @@ jobs:
           cache-dependency-path: web/package-lock.json # paths in `with:` start at the repo root
       - run: npm ci # clean install that matches package-lock.json exactly
       - run: npm run lint
+      - run: npm run format:check
       - run: npm run test:run
       - run: npm run build # tsc + vite build, which catches type errors the tests miss
