@@ -10,9 +10,21 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_033245) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_051850) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "ledger_entries", force: :cascade do |t|
+    t.bigint "wallet_id", null: false
+    t.integer "amount_cents", null: false
+    t.string "kind", null: false
+    t.string "reference_type"
+    t.bigint "reference_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["reference_type", "reference_id"], name: "index_ledger_entries_on_reference"
+    t.index ["wallet_id"], name: "index_ledger_entries_on_wallet_id"
+  end
 
   create_table "users", force: :cascade do |t|
     t.string "name", null: false
@@ -21,4 +33,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_033245) do
     t.datetime "updated_at", null: false
     t.index ["api_token"], name: "index_users_on_api_token", unique: true
   end
+
+  create_table "wallets", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.integer "balance_cents", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_wallets_on_user_id", unique: true
+    t.check_constraint "balance_cents >= 0", name: "wallets_balance_non_negative"
+  end
+
+  add_foreign_key "ledger_entries", "wallets"
+  add_foreign_key "wallets", "users"
 end
