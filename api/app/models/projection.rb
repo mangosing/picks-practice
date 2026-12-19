@@ -15,6 +15,6 @@ class Projection < ApplicationRecord
   private
 
   def line_ends_in_half
-    errors.add(:line, "must end in .5") if line && line% 1 != 0.5
+    errors.add(:line, "must end in .5") if line && line % 1 != 0.5
   end
 end

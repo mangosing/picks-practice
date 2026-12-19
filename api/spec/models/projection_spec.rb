@@ -40,7 +40,6 @@ RSpec.describe Projection, type: :model do
 
     it "rejects a whole-number line" do
       expect(build(:projection, line: 25)).not_to be_valid
-      # your turn: same shape, with line: 25
     end
 
     it "rejects a whole-number line at the database too" do
