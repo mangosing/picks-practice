@@ -26,9 +26,6 @@ RSpec.describe Entry, type: :model do
     entry = create(:entry)
 
     expect { create(:entry, user: entry.user, idempotency_key: entry.idempotency_key) }.to raise_error(ActiveRecord::RecordNotUnique)
-    # your turn: inside expect { }, create another entry with
-    #   user: entry.user and idempotency_key: entry.idempotency_key
-    # and expect ActiveRecord::RecordNotUnique
   end
 
   it "allows the same request code for a different player" do

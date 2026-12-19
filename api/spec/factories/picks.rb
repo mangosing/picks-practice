@@ -3,6 +3,6 @@ FactoryBot.define do
     entry
     projection
     direction { :more }
-    line { :more }
+    line { projection.line }
   end
 end
