@@ -42,6 +42,8 @@ make test    # RSpec; one passing ping spec to start
 | `make routes`           | List API routes                                                              |
 | `make logs`             | Follow API and Sidekiq logs                                                  |
 | `make reset`            | Drop and recreate the databases                                              |
+| `make lint`             | Check code style (RuboCop, oxlint, Prettier)                                 |
+| `make lint-fix`         | Fix what can be fixed automatically                                          |
 
 Frontend commands run inside the web container: `docker compose exec web npm install <pkg>`, `docker compose exec web npm test`.
 
