@@ -1,4 +1,6 @@
-![CI](https://github.com/mangosing/picks-practice/actions/workflows/ci.yml/badge.svg)# Picks Practice
+![CI](https://github.com/mangosing/picks-practice/actions/workflows/ci.yml/badge.svg)
+
+# Picks Practice
 
 A small fantasy pick'em and card-pack app, built for Rails **and** React interview practice: Rails 8 API + Sidekiq + Postgres + Redis, with a React (Vite + TypeScript) frontend. Everything runs in Docker.
 
