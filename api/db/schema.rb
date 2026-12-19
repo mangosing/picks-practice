@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_051850) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_064720) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -24,6 +24,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_051850) do
     t.datetime "updated_at", null: false
     t.index ["reference_type", "reference_id"], name: "index_ledger_entries_on_reference"
     t.index ["wallet_id"], name: "index_ledger_entries_on_wallet_id"
+  end
+
+  create_table "projections", force: :cascade do |t|
+    t.string "player_name", null: false
+    t.string "team", null: false
+    t.string "opponent", null: false
+    t.string "sport", null: false
+    t.string "stat", null: false
+    t.decimal "line", precision: 5, scale: 1, null: false
+    t.datetime "locks_at", null: false
+    t.decimal "final_value", precision: 6, scale: 1
+    t.string "status", default: "open", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["status", "locks_at"], name: "index_projections_on_status_and_locks_at"
+    t.check_constraint "line > 0::numeric AND (line % 1::numeric) = 0.5", name: "projections_line_ends_in_half"
   end
 
   create_table "users", force: :cascade do |t|
