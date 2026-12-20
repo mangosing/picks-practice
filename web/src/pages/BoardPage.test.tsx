@@ -100,11 +100,6 @@ test("shows an alert on failure, and Retry loads the board", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Retry" }));
 
   expect(await screen.findByText("LeBron James")).toBeInTheDocument();
-  // your turn: this is the same as the last test in
-  // web/src/components/wallet/WalletActivity.test.tsx, with these changes:
-  // 1. the server.use handler is for "/api/v1/projections" (keep { once: true })
-  // 2. render with renderRoute("/") instead of renderWithProviders(...)
-  // 3. after clicking Retry, expect to find "LeBron James"
 });
 
 test("keeps the old cards, faded, while a new filter loads", async () => {
