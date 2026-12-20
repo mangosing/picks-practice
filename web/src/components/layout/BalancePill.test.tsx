@@ -19,10 +19,4 @@ test("shows a dash when the wallet fails to load", async () => {
   renderWithProviders(<BalancePill />);
 
   expect(await screen.findByText("—")).toBeInTheDocument();
-  // your turn:
-  // 1. server.use(...) a handler for GET /api/v1/wallet that returns
-  //    new HttpResponse(null, { status: 500 })
-  // 2. renderWithProviders(<BalancePill />)
-  // 3. expect(await screen.findByText("—")) to be in the document
-  //    (that's an em dash: copy it from this comment)
 });
