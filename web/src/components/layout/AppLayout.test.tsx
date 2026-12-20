@@ -1,15 +1,9 @@
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { RouterProvider, createMemoryRouter } from "react-router";
-import { routes } from "../../routes";
-
-function renderAt(path: string) {
-  const router = createMemoryRouter(routes, { initialEntries: [path] });
-  render(<RouterProvider router={router} />);
-}
+import { renderRoute } from "../../test/render";
 
 test("the tabs switch pages", async () => {
-  renderAt("/");
+  renderRoute("/");
   const tabs = screen.getByRole("navigation", { name: "Tabs" });
 
   await userEvent.click(within(tabs).getByRole("link", { name: "Entries" }));
@@ -20,7 +14,7 @@ test("the tabs switch pages", async () => {
 });
 
 test("marks only the current page in the tabs", () => {
-  renderAt("/packs");
+  renderRoute("/packs");
   const tabs = screen.getByRole("navigation", { name: "Tabs" });
 
   expect(within(tabs).getByRole("link", { name: "Packs" })).toHaveAttribute(
@@ -34,14 +28,14 @@ test("marks only the current page in the tabs", () => {
 });
 
 test("the desktop nav has no Slip link", () => {
-  renderAt("/");
+  renderRoute("/");
   const nav = screen.getByRole("navigation", { name: "Main" });
 
   expect(within(nav).queryByRole("link", { name: "Slip" })).toBeNull();
 });
 
 test("an unknown address shows Page not found", () => {
-  renderAt("/nope");
+  renderRoute("/nope");
 
   expect(
     screen.getByRole("heading", { name: "Page not found" }),

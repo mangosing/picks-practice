@@ -1,4 +1,5 @@
 import { Link, Outlet } from "react-router";
+import BalancePill from "./BalancePill";
 import BottomTabs from "./BottomTabs";
 import TopNav from "./TopNav";
 
@@ -13,10 +14,7 @@ export default function AppLayout() {
           Picks<span className="text-accent">.</span>
         </Link>
         <TopNav />
-        {/* E2-3 replaces this placeholder with the live balance */}
-        <span className="rounded-full border border-line-strong bg-surface px-3.5 py-2 text-sm font-semibold text-muted">
-          —
-        </span>
+        <BalancePill />
       </header>
 
       <main className="px-5 pt-4 pb-28 tablet:px-8 desktop:px-7 desktop:pt-6 desktop:pb-8">
