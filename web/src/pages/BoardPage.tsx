@@ -1,13 +1,13 @@
 import clsx from "clsx";
-import { useState } from "react";
 import { useSearchParams } from "react-router";
-import { type Direction, isStat, useProjections } from "../api/projections";
+import { isStat, useProjections } from "../api/projections";
 import ProjectionCard from "../components/board/ProjectionCard";
 import SportTabs from "../components/board/SportTabs";
 import StatChips from "../components/board/StatChips";
 import EmptyState from "../components/states/EmptyState";
 import ErrorState from "../components/states/ErrorState";
 import Skeleton from "../components/states/Skeleton";
+import { useSlip, useSlipDispatch } from "../slip/slipContext";
 
 const grid = "grid grid-cols-1 gap-3 tablet:grid-cols-2 desktop:grid-cols-3";
 
@@ -20,20 +20,8 @@ export default function BoardPage() {
   const { data, isPending, isError, error, refetch, isPlaceholderData } =
     useProjections(stat);
 
-  // Projection id -> "more" or "less". E4-1 moves this into the slip.
-  const [picks, setPicks] = useState<Record<number, Direction>>({});
-
-  function pick(id: number, direction: Direction | undefined) {
-    setPicks((current) => {
-      const next = { ...current };
-      if (direction) {
-        next[id] = direction;
-      } else {
-        delete next[id];
-      }
-      return next;
-    });
-  }
+  const { picks } = useSlip();
+  const dispatch = useSlipDispatch();
 
   function lines() {
     if (isPending) {
@@ -75,8 +63,17 @@ export default function BoardPage() {
           <li key={projection.id}>
             <ProjectionCard
               projection={projection}
-              pick={picks[projection.id]}
-              onPick={(direction) => pick(projection.id, direction)}
+              pick={
+                picks.find((pick) => pick.projection.id === projection.id)
+                  ?.direction
+              }
+              onPick={(direction) =>
+                dispatch(
+                  direction
+                    ? { type: "pick", projection, direction }
+                    : { type: "remove", projectionId: projection.id },
+                )
+              }
             />
           </li>
         ))}
