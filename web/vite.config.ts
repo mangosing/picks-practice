@@ -16,7 +16,7 @@ export default defineConfig({
     watch: { usePolling: true },
     // Requests to /api go to Rails, so the browser never needs CORS.
     proxy: {
-      "/api": { target: apiUrl, changeOrigin: true },
+      "/api": { target: apiUrl },
     },
   },
   test: {
