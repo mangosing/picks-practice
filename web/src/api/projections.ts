@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { apiFetch } from "../lib/api";
 
 // Matches GET /api/v1/projections (api/app/serializers/projection_serializer.rb)
@@ -40,5 +40,7 @@ export function useProjections(stat: Stat | null) {
     queryKey: ["projections", { sport: "NBA", stat }],
     queryFn: () =>
       apiFetch<{ projections: Projection[] }>(`/projections?${params}`),
+    // While a new filter loads, keep showing the old cards instead of nothing.
+    placeholderData: keepPreviousData,
   });
 }
