@@ -5,6 +5,7 @@ Rails.application.routes.draw do
       get "me", to: "me#show"
       resource :wallet, only: :show
       resources :projections, only: :index
+      resources :entries, only: :create
     end
   end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
