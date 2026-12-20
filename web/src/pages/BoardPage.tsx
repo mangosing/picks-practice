@@ -1,3 +1,57 @@
+import { useState } from "react";
+import { useSearchParams } from "react-router";
+import { type Direction, isStat, useProjections } from "../api/projections";
+import ProjectionCard from "../components/board/ProjectionCard";
+import SportTabs from "../components/board/SportTabs";
+import StatChips from "../components/board/StatChips";
+
 export default function BoardPage() {
-  return <h1 className="font-display text-2xl font-bold">Board</h1>;
+  // The stat filter lives in the address (/?stat=rebounds), so it survives a refresh.
+  const [params, setParams] = useSearchParams();
+  const statParam = params.get("stat");
+  const stat = isStat(statParam) ? statParam : null;
+
+  const { data } = useProjections(stat);
+
+  // Projection id -> "more" or "less". E4-1 moves this into the slip.
+  const [picks, setPicks] = useState<Record<number, Direction>>({});
+
+  function pick(id: number, direction: Direction | undefined) {
+    setPicks((current) => {
+      const next = { ...current };
+      if (direction) {
+        next[id] = direction;
+      } else {
+        delete next[id];
+      }
+      return next;
+    });
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <h1 className="sr-only">Board</h1>
+      <SportTabs />
+      <StatChips
+        selected={stat}
+        onSelect={(next) => setParams(next ? { stat: next } : {})}
+      />
+      {data && (
+        <ul
+          aria-label="Lines"
+          className="grid grid-cols-1 gap-3 tablet:grid-cols-2 desktop:grid-cols-3"
+        >
+          {data.projections.map((projection) => (
+            <li key={projection.id}>
+              <ProjectionCard
+                projection={projection}
+                pick={picks[projection.id]}
+                onPick={(direction) => pick(projection.id, direction)}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
 }

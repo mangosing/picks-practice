@@ -5,6 +5,7 @@ type ToggleButtonProps = {
   pressed: boolean;
   onPressedChange: (pressed: boolean) => void;
   children: ReactNode;
+  "aria-label"?: string;
 };
 
 // The More / Less buttons on a board card.
@@ -12,11 +13,13 @@ export default function ToggleButton({
   pressed,
   onPressedChange,
   children,
+  "aria-label": ariaLabel,
 }: ToggleButtonProps) {
   return (
     <button
       type="button"
       aria-pressed={pressed}
+      aria-label={ariaLabel}
       onClick={() => onPressedChange(!pressed)}
       className={clsx(
         "inline-flex h-11 items-center justify-center gap-1.5 rounded-[10px] border text-sm",
