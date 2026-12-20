@@ -15,9 +15,6 @@ export default function AppLayout() {
         </Link>
         <TopNav />
         <BalancePill />
-        <span className="rounded-full border border-line-strong bg-surface px-3.5 py-2 text-sm font-semibold text-muted">
-          —
-        </span>
       </header>
 
       <main className="px-5 pt-4 pb-28 tablet:px-8 desktop:px-7 desktop:pt-6 desktop:pb-8">
