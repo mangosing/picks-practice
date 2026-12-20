@@ -123,3 +123,22 @@ test("keeps the old cards, faded, while a new filter loads", async () => {
   await waitFor(() => expect(screen.queryByText("LeBron James")).toBeNull());
   expect(list).toHaveAttribute("aria-busy", "false");
 });
+
+test("a pick survives a page reload", async () => {
+  const { unmount } = renderRoute("/");
+  await userEvent.click(
+    await screen.findByRole("button", {
+      name: "More than 24.5 Points, LeBron James",
+    }),
+  );
+
+  // Unmounting and rendering again is a reload: only localStorage carries over.
+  unmount();
+  renderRoute("/");
+
+  expect(
+    await screen.findByRole("button", {
+      name: "More than 24.5 Points, LeBron James",
+    }),
+  ).toHaveAttribute("aria-pressed", "true");
+});
