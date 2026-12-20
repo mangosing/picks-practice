@@ -25,7 +25,7 @@ logs:
 
 # Run the whole RSpec suite, or one file: make test F=spec/requests/api/v1/ping_spec.rb
 test: check
-	docker compose run --rm -e RAILS_ENV=test api bash -c "bin/rails db:prepare >/dev/null && bundle exec rspec $(F)"
+	docker compose run --rm -e RAILS_ENV=test api bash -c "bin/rails db:test:prepare >/dev/null && bundle exec rspec $(F)"
 
 spec: test
 
@@ -42,9 +42,9 @@ migrate:
 sh:
 	docker compose run --rm api bash
 
-# Wipe the databases and start over.
+# Empty every table and reload the sample data (db/seeds.rb). Works while `make up` is running.
 reset:
-	docker compose run --rm api bin/rails db:drop db:prepare
+	docker compose run --rm api bin/rails db:seed:replant
 
 test-web:
 	docker compose exec web npm run test:run

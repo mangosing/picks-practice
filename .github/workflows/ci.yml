@@ -37,7 +37,7 @@ jobs:
         with:
           working-directory: api # `defaults` only applies to `run:`, so say it again here
           bundler-cache: true # bundle install, cached between runs
-      - run: bin/rails db:prepare # create the test database
+      - run: bin/rails db:test:prepare # create the test database and load the schema, without seeds
       - run: bundle exec rspec
       - run: bin/rubocop
 
