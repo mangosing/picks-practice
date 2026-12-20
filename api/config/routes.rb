@@ -4,6 +4,7 @@ Rails.application.routes.draw do
       get "ping", to: "ping#show"
       get "me", to: "me#show"
       resource :wallet, only: :show
+      resources :projections, only: :index
     end
   end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
