@@ -41,7 +41,7 @@ make test    # RSpec; one passing ping spec to start
 | `make console`          | Rails console                                                                |
 | `make routes`           | List API routes                                                              |
 | `make logs`             | Follow API and Sidekiq logs                                                  |
-| `make reset`            | Drop and recreate the databases                                              |
+| `make reset`            | Reload the sample data                                                       |
 | `make lint`             | Check code style (RuboCop, oxlint, Prettier)                                 |
 | `make lint-fix`         | Fix what can be fixed automatically                                          |
 
